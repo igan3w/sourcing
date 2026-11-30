@@ -252,7 +252,7 @@
   <div class="eco-bar">
     <div class="eco-group">
       <span class="eco-brand">ORATECH 7 PLATFORMS</span>
-      <a href="https://igan3w.github.io/erp/" target="_blank" class="eco-pill">🏢 ERP</a>
+      <a href="https://igan3w.github.io/erp/" data-local="/erp/" target="_blank" class="eco-pill">🏢 ERP</a>
       <a href="https://igan3w.github.io/orawinch/" data-local="/orawinch" target="_blank" class="eco-pill">🌐 공식홈</a>
       <a href="https://igan3w.github.io/studio/" data-local="/studio" target="_blank" class="eco-pill">🛠️ 상세 스튜디오</a>
       <a href="https://naver-store-ai-manager-production.up.railway.app/" data-local="/" target="_blank" class="eco-pill">📊 스토어AI 김대리</a>
@@ -378,8 +378,12 @@
                 <input id="calc-rmb" type="number" class="input" value="680" oninput="recalcImportMargin()" />
               </div>
               <div>
-                <label style="font-size:12px;color:var(--muted);">적용 환율 (1위안 = 원)</label>
-                <input id="calc-rate" type="number" class="input" value="196" oninput="recalcImportMargin();renderGolden1688Table();" />
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px;">
+                  <label style="font-size:12px;color:var(--muted);">적용 환율 (1위안 = 원)</label>
+                  <button type="button" id="btn-live-fx" onclick="fetchLiveCnyRate(false)" style="background:rgba(14,165,233,0.16);border:1px solid #38bdf8;color:#7dd3fc;font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;cursor:pointer;">💱 실시간 환율</button>
+                </div>
+                <input id="calc-rate" type="number" step="0.1" class="input" value="196" oninput="recalcImportMargin();renderGolden1688Table();" />
+                <div id="fx-live-badge" style="font-size:10.5px;color:#94a3b8;margin-top:3px;">기본 196원 (실시간 조회 대기)</div>
               </div>
               <div>
                 <label style="font-size:12px;color:var(--muted);">발주 수량 (MOQ 대수)</label>
@@ -596,7 +600,7 @@
           <div style="background:#090d16;border:1px solid #334155;border-radius:12px;padding:14px;">
             <div style="font-weight:900;color:#fbbf24;margin-bottom:4px;">1️⃣ 오라테크 ERP (<code>igan3w/erp</code>)</div>
             <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">거래처·출고·매입매출·재고 관리 + 카본 AI 카톡 주문파싱 탑재</div>
-            <a href="https://igan3w.github.io/erp/" target="_blank" style="color:#38bdf8;font-size:12px;font-weight:800;">🌐 https://igan3w.github.io/erp/ 열기 ↗</a>
+            <a href="https://igan3w.github.io/erp/" data-local="/erp/" target="_blank" class="hub-link" style="color:#38bdf8;font-size:12px;font-weight:800;">🌐 오라테크 ERP Pro 열기 ↗</a>
           </div>
           <div style="background:#090d16;border:1px solid #334155;border-radius:12px;padding:14px;">
             <div style="font-weight:900;color:#60a5fa;margin-bottom:4px;">2️⃣ 공식 홈페이지 (<code>igan3w/orawinch</code>)</div>
@@ -1610,7 +1614,7 @@
         : '서울특별시 중구 청계천로 110, 1층 (수표동)';
       const contactLine = isCompare
         ? `연락처: <b>${escapeHtml(document.getElementById('cmp-phone')?.value.trim() || '(공급사 연락처 기입)')}</b>`
-        : '기술영업부: <b>1600-5157 / 010-8931-7788</b> · FAX: 02-2264-8272';
+        : '기술영업부: <b>1600-5157 / 02-2266-0989</b> · FAX: 02-2264-8272';
 
       const rows = CURRENT_QUOTE_SET.lines.map(r => ({
         code: r.code,
@@ -1726,7 +1730,7 @@
     }
 
     function downloadGovDocChecklist() {
-      const msg = `[주식회사 오라테크 관공서·법인 결재 첨부서류 즉시 발송 안내]\n1. 국세청 전자세금계산서 / 공식 직인 본견적서\n2. 사업자등록증 사본 (104-05-66181)\n3. 법인 통장사본 (우리은행 김향래(오라테크))\n4. 국세·지방세 완납증명서\n5. 제품별 상세 규격서(시방서) 및 정품 보증서\n👉 직통 1600-5157 / 010-8931-7788로 사업자등록증을 문자 주시면 5분 내 팩스/이메일 발송해 드립니다.`;
+      const msg = `[주식회사 오라테크 관공서·법인 결재 첨부서류 즉시 발송 안내]\n1. 국세청 전자세금계산서 / 공식 직인 본견적서\n2. 사업자등록증 사본 (104-05-66181)\n3. 법인 통장사본 (우리은행 김향래(오라테크))\n4. 국세·지방세 완납증명서\n5. 제품별 상세 규격서(시방서) 및 정품 보증서\n👉 대표전화 1600-5157 / 02-2266-0989 또는 카카오톡 '오라테크'로 사업자등록증을 보내주시면 5분 내 팩스/이메일 발송해 드립니다.`;
       copyText(msg);
     }
 
@@ -1902,5 +1906,35 @@
     })();
   </script>
   <!-- ORA_PWA_HELPER_END -->
+  <script>
+    window.fetchLiveCnyRate = async function (silent) {
+      const btn = document.getElementById('btn-live-fx');
+      const badge = document.getElementById('fx-live-badge');
+      const inp = document.getElementById('calc-rate');
+      if (btn) btn.textContent = '⏳ 조회중...';
+      try {
+        const fxBase = (typeof API_BASE === 'string') ? API_BASE : ((location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname.endsWith('.up.railway.app')) ? '' : 'https://naver-store-ai-manager-production.up.railway.app');
+        const res = await fetch(fxBase + '/api/sourcing/fx-cny', { cache: 'no-store' });
+        const d = await res.json();
+        if (!res.ok || !d || !d.rate) throw new Error((d && d.error) || '환율 조회 실패');
+        const rate = Math.round(Number(d.rate) * 10) / 10;
+        if (inp) inp.value = rate;
+        if (badge) badge.innerHTML = `<span style="color:#34d399;font-weight:700;">LIVE 1위안 = ${rate}원</span> (${d.source || '실시간'})`;
+        if (typeof recalcImportMargin === 'function') recalcImportMargin();
+        if (typeof renderGolden1688Table === 'function') renderGolden1688Table();
+        if (!silent && typeof showToast === 'function') showToast(`💱 실시간 CNY 환율 ${rate}원 반영 완료!`, 'ok');
+      } catch (e) {
+        if (badge) badge.textContent = '실시간 환율 조회 실패 (수동 입력 가능)';
+        if (!silent && typeof showToast === 'function') showToast('실시간 환율 조회 실패: ' + e.message, 'warn');
+      } finally {
+        if (btn) btn.textContent = '💱 실시간 환율';
+      }
+    };
+    window.addEventListener('DOMContentLoaded', () => {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        setTimeout(() => window.fetchLiveCnyRate(true), 600);
+      }
+    });
+  </script>
 </body>
 </html>
